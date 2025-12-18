@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Logistics Management</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>Logistics Management</h1>
+    <nav>
+      <button class="tab-btn" data-tab="shipments">Shipments</button>
+      <button class="tab-btn" data-tab="vehicles">Vehicles</button>
+      <button class="tab-btn" data-tab="drivers">Drivers</button>
+      <button class="tab-btn" data-tab="assignments">Assignments</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Shipments -->
+    <section id="shipments" class="tab active">
+      <div class="card">
+        <h2>Create shipment</h2>
+        <form id="shipmentForm">
+          <div class="grid">
+            <label>
+              Origin
+              <input type="text" name="origin" required />
+            </label>
+            <label>
+              Destination
+              <input type="text" name="destination" required />
+            </label>
+            <label>
+              Weight (kg)
+              <input type="number" name="weightKg" min="0" step="0.1" required />
+            </label>
+            <label>
+              Priority
+              <select name="priority" required>
+                <option value="LOW">LOW</option>
+                <option value="MEDIUM" selected>MEDIUM</option>
+                <option value="HIGH">HIGH</option>
+              </select>
+            </label>
+          </div>
+          <button type="submit">Create</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Shipments list</h2>
+        <table id="shipmentsTable">
+          <thead>
+            <tr>
+              <th>ID</th><th>Origin</th><th>Destination</th><th>Weight</th><th>Priority</th><th>Status</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Vehicles -->
+    <section id="vehicles" class="tab">
+      <div class="card">
+        <h2>Add vehicle</h2>
+        <form id="vehicleForm">
+          <div class="grid">
+            <label>
+              Plate
+              <input type="text" name="plate" required />
+            </label>
+            <label>
+              Capacity (kg)
+              <input type="number" name="capacityKg" min="0" step="0.1" required />
+            </label>
+            <label>
+              Type
+              <select name="type" required>
+                <option value="TRUCK">TRUCK</option>
+                <option value="VAN">VAN</option>
+                <option value="BIKE">BIKE</option>
+              </select>
+            </label>
+          </div>
+          <button type="submit">Add</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Vehicles list</h2>
+        <table id="vehiclesTable">
+          <thead>
+            <tr>
+              <th>ID</th><th>Plate</th><th>Capacity</th><th>Type</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Drivers -->
+    <section id="drivers" class="tab">
+      <div class="card">
+        <h2>Add driver</h2>
+        <form id="driverForm">
+          <div class="grid">
+            <label>
+              Name
+              <input type="text" name="name" required />
+            </label>
+            <label>
+              Phone
+              <input type="tel" name="phone" required />
+            </label>
+            <label>
+              License
+              <input type="text" name="license" required />
+            </label>
+          </div>
+          <button type="submit">Add</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Drivers list</h2>
+        <table id="driversTable">
+          <thead>
+            <tr>
+              <th>ID</th><th>Name</th><th>Phone</th><th>License</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Assignments -->
+    <section id="assignments" class="tab">
+      <div class="card">
+        <h2>Assign shipment</h2>
+        <form id="assignForm">
+          <div class="grid">
+            <label>
+              Shipment
+              <select id="assignShipmentId" required></select>
+            </label>
+            <label>
+              Vehicle
+              <select id="assignVehicleId" required></select>
+            </label>
+            <label>
+              Driver
+              <select id="assignDriverId" required></select>
+            </label>
+          </div>
+          <button type="submit">Assign</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <small>© 2025 Logistics Management</small>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
