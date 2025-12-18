@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Car Racing Game</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="hud">
+    <div><strong>Level:</strong> <span id="level">1</span></div>
+    <div><strong>Speed:</strong> <span id="speed">0</span></div>
+    <div><strong>Score:</strong> <span id="score">0</span></div>
+    <div><strong>Status:</strong> <span id="status">Press Space to Start / Pause</span></div>
+  </div>
+
+  <canvas id="game" width="400" height="600"></canvas>
+
+  <div class="controls">
+    <strong>Controls:</strong> Arrow keys to steer, Space to start/pause, R to restart, L to change level.
+  </div>
+
+  <script type="module">
+    import { loadConfig } from './levels.json.js';
+    import { Game } from './script.js';
+
+    const canvas = document.getElementById('game');
+    const hud = {
+      level: document.getElementById('level'),
+      speed: document.getElementById('speed'),
+      score: document.getElementById('score'),
+      status: document.getElementById('status'),
+    };
+
+    let game;
+    let config;
+    let currentLevelIndex = 0;
+
+    async function init() {
+      config = await loadConfig('levels.json');
+      game = new Game(canvas, config.levels[currentLevelIndex], hud, onGameOver, onTick);
+      hud.level.textContent = config.levels[currentLevelIndex].name;
+      hud.status.textContent = 'Press Space to Start / Pause';
+    }
+
+    function onTick(state) {
+      hud.speed.textContent = Math.round(state.speed);
+      hud.score.textContent = Math.round(state.score);
+    }
+
+    function onGameOver() {
+      hud.status.textContent = 'Crash! Press R to Restart';
+    }
+
+    function setLevel(i) {
+      currentLevelIndex = (i + config.levels.length) % config.levels.length;
+      hud.level.textContent = config.levels[currentLevelIndex].name;
+      game.loadLevel(config.levels[currentLevelIndex]);
+      hud.status.textContent = 'Press Space to Start / Pause';
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (!game) return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        if (game.running) {
+          game.pause();
+          hud.status.textContent = 'Paused. Press Space to Resume';
+        } else {
+          game.start();
+          hud.status.textContent = 'Racing...';
+        }
+      } else if (e.code === 'KeyR') {
+        game.restart();
+        hud.status.textContent = 'Restarted. Press Space to Start';
+      } else if (e.code === 'ArrowLeft') {
+        game.input.left = true;
+      } else if (e.code === 'ArrowRight') {
+        game.input.right = true;
+      } else if (e.code === 'ArrowUp') {
+        game.input.up = true;
+      } else if (e.code === 'ArrowDown') {
+        game.input.down = true;
+      } else if (e.code === 'KeyL') {
+        setLevel(currentLevelIndex + 1);
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (!game) return;
+      if (e.code === 'ArrowLeft') game.input.left = false;
+      if (e.code === 'ArrowRight') game.input.right = false;
+      if (e.code === 'ArrowUp') game.input.up = false;
+      if (e.code === 'ArrowDown') game.input.down = false;
+    });
+
+    init();
+  </script>
+</body>
+</html>
