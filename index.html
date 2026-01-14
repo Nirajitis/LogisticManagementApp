@@ -2,19 +2,95 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Logistics Management</title>
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bright Freight Solution LLC — Dispatch Board</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <h1>Logistics Management</h1>
-    <nav>
-      <button class="tab-btn" data-tab="shipments">Shipments</button>
-      <button class="tab-btn" data-tab="vehicles">Vehicles</button>
-      <button class="tab-btn" data-tab="drivers">Drivers</button>
-      <button class="tab-btn" data-tab="assignments">Assignments</button>
-    </nav>
-  </header>
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-logo">Big N</div>
+      <div>
+        <div class="brand-title">Niraj Logs</div>
+        <div class="subtitle">Operations • Dispatch</div>
+      </div>
+    </div>
+    <div class="user">Logged in as: Dispatcher</div>
+  </div>
+
+  <div class="container">
+    <div class="header-card">
+      <div class="header-row">
+        <div class="title">
+          DISPATCH BOARD
+          <span class="subtitle">Live loads, statuses, and assignments</span>
+        </div>
+        <div class="filters">
+          <input type="date" id="fromDate" class="input" />
+          <input type="date" id="toDate" class="input" />
+          <select id="customerFilter" class="select">
+            <option value="">All customers</option>
+            <option value="C.H. ROBINSON">C.H. ROBINSON</option>
+            <option value="IXT, LLC">IXT, LLC</option>
+            <option value="WEST WIND EXPRESS INC">WEST WIND EXPRESS INC</option>
+            <option value="GLOBALTRANZ ENTERPRISES, INC.">GLOBALTRANZ ENTERPRISES, INC.</option>
+          </select>
+          <button class="btn" id="applyFilters">Apply</button>
+          <button class="btn secondary" id="resetFilters">Reset</button>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn primary" id="btnCreateOrder">Create new order</button>
+        <button class="btn" id="btnAdmin">Admin</button>
+        <button class="btn" id="btnMaintenance">Maintenance</button>
+      </div>
+
+      <div class="tabs" id="statusTabs">
+        <div class="tab active" data-status="">All active loads</div>
+        <div class="tab" data-status="Pending">Pending</div>
+        <div class="tab" data-status="Open">Open</div>
+        <div class="tab" data-status="Refused">Refused</div>
+        <div class="tab" data-status="Covered">Covered</div>
+        <div class="tab" data-status="Dispatched">Dispatched</div>
+        <div class="tab" data-status="On Route">On Route</div>
+        <div class="tab" data-status="Unloading">Unloading</div>
+        <div class="tab" data-status="In Yard">In Yard</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="title">Loads</div>
+        <div class="search">
+          <input type="text" id="searchInput" class="input" placeholder="Search by load #, driver, origin, destination..." />
+          <button class="btn secondary" id="clearSearch">Clear</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table id="loadsTable">
+          <thead>
+            <tr>
+              <th>Load #</th>
+              <th>W/O #</th>
+              <th>Driver/Carrier</th>
+              <th>Ship Date</th>
+              <th>Del Date</th>
+              <th>Customer</th>
+              <th>Origin</th>
+              <th>Destination</th>
+              <th>Load Status</th>
+            </tr>
+          </thead>
+          <tbody id="loadsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="footer-note" id="countNote">0 loads</div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
 </body>
 </html>

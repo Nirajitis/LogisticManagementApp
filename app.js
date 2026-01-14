@@ -1,124 +1,265 @@
-const API_BASE = "http://localhost:8080/api";
+// Sample data
+const loads = [
+  {
+    load: "19362",
+    wo: "537841259",
+    driver: "INDERPAL SINGH",
+    shipDate: "2025-12-26T11:00",
+    delDate: "2025-12-31T09:00",
+    customer: "C.H. ROBINSON",
+    origin: "U.S. COTTON LLC DPT 63/37 / Avon Lake, OH",
+    destination: "Target #0555 / Woodland, CA",
+    status: "Unloading"
+  },
+  {
+    load: "19523",
+    wo: "540165534",
+    driver: "RICHARD OLIVAR",
+    shipDate: "2026-01-07T04:00",
+    delDate: "2026-01-14T06:00",
+    customer: "C.H. ROBINSON",
+    origin: "ProAmpac (Ampad Rd) / Westfield, MA",
+    destination: "Tribex / Rocklin, CA",
+    status: "In Yard"
+  },
+  {
+    load: "19521",
+    wo: "IXT26029",
+    driver: "JAGROOP SINGH (JAG)-LOCAL",
+    shipDate: "2026-01-07T07:00",
+    delDate: "2026-01-08T08:00",
+    customer: "IXT, LLC",
+    origin: "California Blowpipe / Pahrump, NV",
+    destination: "International Paper / Tracy, CA",
+    status: "Unloading"
+  },
+  {
+    load: "19540",
+    wo: "TR-000082246-01",
+    driver: "Baljinder Singh Ambala",
+    shipDate: "2026-01-08T00:00",
+    delDate: "2026-01-12T00:00",
+    customer: "WEST WIND EXPRESS INC",
+    origin: "West Wind - Stockton / Stockton, CA",
+    destination: "West Wind - Salt Lake City / Lake Point, UT",
+    status: "On Route"
+  },
+  {
+    load: "19482",
+    wo: "319656096",
+    driver: "RAGHU PARTAP SINGH",
+    shipDate: "2026-01-08T07:00",
+    delDate: "2026-01-15T08:00",
+    customer: "GLOBALTRANZ ENTERPRISES, INC.",
+    origin: "GESTAMP WEST VIRGINIA, LLC / South Charleston, WV",
+    destination: "Ravago Manufacturing / Manchester, TN",
+    status: "Dispatched"
+  }
+];
 
-// Tab switching
-document.querySelectorAll(".tab-btn").forEach(btn => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-    btn.classList.add("active");
-    const target = btn.dataset.tab;
-    document.querySelectorAll(".tab").forEach(s => s.classList.remove("active"));
-    document.getElementById(target).classList.add("active");
-  });
-});
+// DOM references
+const loadsBody = document.getElementById("loadsBody");
+const countNote = document.getElementById("countNote");
+const searchInput = document.getElementById("searchInput");
+const clearSearch = document.getElementById("clearSearch");
+const statusTabs = document.getElementById("statusTabs");
+const fromDate = document.getElementById("fromDate");
+const toDate = document.getElementById("toDate");
+const customerFilter = document.getElementById("customerFilter");
+const applyFilters = document.getElementById("applyFilters");
+const resetFilters = document.getElementById("resetFilters");
+
+// NEW: navigation buttons
+const btnCreateOrder = document.getElementById("btnCreateOrder");
+const btnAdmin = document.getElementById("btnAdmin");
+const btnMaintenance = document.getElementById("btnMaintenance");
+
+let activeStatus = "";
+let filtered = [...loads];
+
+// All possible statuses
+const statuses = [
+  "On Route",
+  "Pending",
+  "Open",
+  "Loading",
+  "Unloading",
+  "Delivered",
+  "Invoiced",
+  "Completed",
+  "Dispatched",
+  "In Yard"
+];
 
 // Helpers
-async function api(path, options = {}) {
-  const res = await fetch(`${API_BASE}${path}`, {
-    headers: { "Content-Type": "application/json" },
-    ...options
-  });
-  if (!res.ok) throw new Error(await res.text());
-  return res.status === 204 ? null : res.json();
+function formatDate(dt) {
+  const d = new Date(dt);
+  const options = {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit"
+  };
+  return d.toLocaleString(undefined, options);
 }
 
-function fillTable(tableId, rows, columns) {
-  const tbody = document.querySelector(`#${tableId} tbody`);
-  tbody.innerHTML = "";
-  rows.forEach(row => {
+function getStatusClass(status) {
+  switch (status.toLowerCase()) {
+    case "on route": return "status-onroute";
+    case "dispatched": return "status-dispatched";
+    case "delivered": return "status-delivery";
+    case "loading": return "status-loading";
+    case "unloading": return "status-unloading";
+    case "pending": return "status-pending";
+    default: return "";
+  }
+}
+
+function renderRows(data) {
+  loadsBody.innerHTML = "";
+  data.forEach((item, index) => {
     const tr = document.createElement("tr");
-    columns.forEach(c => {
-      const td = document.createElement("td");
-      td.textContent = typeof c === "function" ? c(row) : row[c];
-      tr.appendChild(td);
+    tr.className = getStatusClass(item.status); // <-- apply class here
+    tr.innerHTML = `
+      <td>${item.load}</td>
+      <td>${item.wo}</td>
+      <td>${item.driver}</td>
+      <td>${formatDate(item.shipDate)}</td>
+      <td>${formatDate(item.delDate)}</td>
+      <td>${item.customer}</td>
+      <td>${item.origin}</td>
+      <td>${item.destination}</td>
+      <td>
+        <select class="status-select" data-index="${index}">
+          ${statuses.map(s => `<option value="${s}" ${s === item.status ? "selected" : ""}>${s}</option>`).join("")}
+        </select>
+      </td>
+    `;
+    loadsBody.appendChild(tr);
+
+  });
+  countNote.textContent = `${data.length} load${data.length !== 1 ? "s" : ""}`;
+
+  // Attach change listeners for status dropdowns
+  document.querySelectorAll(".status-select").forEach(select => {
+    select.addEventListener("change", (e) => {
+      const idx = e.target.dataset.index;
+      filtered[idx].status = e.target.value;
+      const originalIndex = loads.findIndex(l => l.load === filtered[idx].load);
+      if (originalIndex !== -1) loads[originalIndex].status = e.target.value;
+      update(); // re-render rows with new colors
     });
-    tbody.appendChild(tr);
   });
 }
 
-async function refreshAll() {
-  const [shipments, vehicles, drivers] = await Promise.all([
-    api("/shipments"),
-    api("/vehicles"),
-    api("/drivers")
-  ]);
-  fillTable("shipmentsTable", shipments, ["id", "origin", "destination", r => `${r.weightKg} kg`, "priority", "status"]);
-  fillTable("vehiclesTable", vehicles, ["id", "plate", r => `${r.capacityKg} kg`, "type"]);
-  fillTable("driversTable", drivers, ["id", "name", "phone", "license"]);
 
-  // Fill selects for assignment
-  const sSel = document.getElementById("assignShipmentId");
-  const vSel = document.getElementById("assignVehicleId");
-  const dSel = document.getElementById("assignDriverId");
-  [sSel, vSel, dSel].forEach(sel => (sel.innerHTML = ""));
-  shipments.forEach(s => {
-    const o = document.createElement("option");
-    o.value = s.id; o.textContent = `#${s.id} ${s.origin} → ${s.destination}`;
-    sSel.appendChild(o);
-  });
-  vehicles.forEach(v => {
-    const o = document.createElement("option");
-    o.value = v.id; o.textContent = `${v.plate} (${v.capacityKg} kg)`;
-    vSel.appendChild(o);
-  });
-  drivers.forEach(d => {
-    const o = document.createElement("option");
-    o.value = d.id; o.textContent = `${d.name} (${d.license})`;
-    dSel.appendChild(o);
+
+// Filtering functions
+function applySearch(data, q) {
+  if (!q) return data;
+  const s = q.toLowerCase();
+  return data.filter(
+    item =>
+      item.load.toLowerCase().includes(s) ||
+      item.wo.toLowerCase().includes(s) ||
+      item.driver.toLowerCase().includes(s) ||
+      item.customer.toLowerCase().includes(s) ||
+      item.origin.toLowerCase().includes(s) ||
+      item.destination.toLowerCase().includes(s) ||
+      item.status.toLowerCase().includes(s)
+  );
+}
+
+function applyStatus(data, status) {
+  if (!status) return data;
+  return data.filter(item => item.status === status);
+}
+
+function applyDateRange(data, from, to) {
+  if (!from && !to) return data;
+  const fromTime = from ? new Date(from).getTime() : -Infinity;
+  const toTime = to ? new Date(to).getTime() : Infinity;
+  return data.filter(item => {
+    const ship = new Date(item.shipDate).getTime();
+    return ship >= fromTime && ship <= toTime;
   });
 }
 
-// Form handlers
-document.getElementById("shipmentForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const fd = new FormData(e.target);
-  const payload = {
-    origin: fd.get("origin"),
-    destination: fd.get("destination"),
-    weightKg: Number(fd.get("weightKg")),
-    priority: fd.get("priority")
-  };
-  await api("/shipments", { method: "POST", body: JSON.stringify(payload) });
-  e.target.reset();
-  refreshAll();
-});
+function applyCustomer(data, customer) {
+  if (!customer) return data;
+  return data.filter(item => item.customer === customer);
+}
 
-document.getElementById("vehicleForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const fd = new FormData(e.target);
-  const payload = {
-    plate: fd.get("plate"),
-    capacityKg: Number(fd.get("capacityKg")),
-    type: fd.get("type")
-  };
-  await api("/vehicles", { method: "POST", body: JSON.stringify(payload) });
-  e.target.reset();
-  refreshAll();
-});
+function update() {
+  const q = searchInput.value.trim();
+  const from = fromDate.value;
+  const to = toDate.value;
+  const cust = customerFilter.value;
 
-document.getElementById("driverForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const fd = new FormData(e.target);
-  const payload = {
-    name: fd.get("name"),
-    phone: fd.get("phone"),
-    license: fd.get("license")
-  };
-  await api("/drivers", { method: "POST", body: JSON.stringify(payload) });
-  e.target.reset();
-  refreshAll();
-});
+  let data = [...loads];
+  data = applyDateRange(data, from, to);
+  data = applyCustomer(data, cust);
+  data = applyStatus(data, activeStatus);
+  data = applySearch(data, q);
 
-document.getElementById("assignForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const shipmentId = Number(document.getElementById("assignShipmentId").value);
-  const vehicleId = Number(document.getElementById("assignVehicleId").value);
-  const driverId = Number(document.getElementById("assignDriverId").value);
-  await api(`/shipments/${shipmentId}/assign`, {
-    method: "POST",
-    body: JSON.stringify({ vehicleId, driverId })
+  filtered = data;
+  renderRows(filtered);
+}
+
+// Event listeners
+if (searchInput) {
+  searchInput.addEventListener("input", update);
+}
+if (clearSearch) {
+  clearSearch.addEventListener("click", () => {
+    searchInput.value = "";
+    update();
   });
-  refreshAll();
-});
+}
+if (statusTabs) {
+  statusTabs.addEventListener("click", e => {
+    const tab = e.target.closest(".tab");
+    if (!tab) return;
+    [...statusTabs.children].forEach(t => t.classList.remove("active"));
+    tab.classList.add("active");
+    activeStatus = tab.dataset.status || "";
+    update();
+  });
+}
+if (applyFilters) {
+  applyFilters.addEventListener("click", update);
+}
+if (resetFilters) {
+  resetFilters.addEventListener("click", () => {
+    fromDate.value = "";
+    toDate.value = "";
+    customerFilter.value = "";
+    activeStatus = "";
+    [...statusTabs.children].forEach((t, i) =>
+      t.classList.toggle("active", i === 0)
+    );
+    searchInput.value = "";
+    update();
+  });
+}
 
-// Init
-refreshAll().catch(err => console.error(err));
+// NEW: navigation buttons
+if (btnCreateOrder) {
+  btnCreateOrder.addEventListener("click", () => {
+    window.location.href = "create-order.html"; // adjust path if needed
+  });
+}
+if (btnAdmin) {
+  btnAdmin.addEventListener("click", () => {
+    window.location.href = "admin.html"; // placeholder, create this page
+  });
+}
+if (btnMaintenance) {
+  btnMaintenance.addEventListener("click", () => {
+    window.location.href = "maintenance.html"; // placeholder, create this page
+  });
+}
+
+// Initial render
+renderRows(loads);
