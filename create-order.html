@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Create New Order</title>
+  <link rel="stylesheet" href="create-order.css" />
+</head>
+<body>wd
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-logo">Big N</div>
+      <div>
+        <div class="brand-title">Niraj Logs</div>
+        <div class="subtitle">Create Order</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="card">
+      <div class="card-header">
+        <div class="title">New Order Form</div>
+      </div>
+      <form id="orderForm" class="form-grid">
+        <label>Load Number<input type="text" name="loadNumber" required /></label>
+        <label>W/O Number<input type="text" name="woNumber" required /></label>
+        <label>Customer Name<input type="text" name="customerName" required /></label>
+        <label>Customer Number<input type="text" name="customerNumber" /></label>
+      
+
+        <h4>Pickup</h4>
+        <div id="pickupList">
+          <div class="pickup-item">
+            <label>Shipper Name<input type="text" name="shipperName" required /></label>
+            <label>Ship Date<input type="datetime-local" name="shipDate" required /></label>
+            <label>Pickup Address<input type="text" name="pickupLocation[]" required /></label><br>
+            <label>Pickup Notes<textarea name="pickupNotes[]" rows="2"></textarea></label>
+          </div>
+        </div>
+        <button type="button" class="btn secondary" id="addPickup">+ Add extra pickup</button>
+
+        <h4>Delivery</h4>
+        <div id="deliveryList">
+          <div class="delivery-item">
+            <label>Consignee Name<input type="text" name="consigneeName[]" required /></label>
+            <label>Consignee Date<input type="datetime-local" name="consigneeDate[]" required /></label>
+            <label>Consignee Address<input type="text" name="consigneeAddress[]" required /></label><br>
+            <label>Delivery Notes<textarea name="deliveryNotes[]" rows="2"></textarea></label>
+          </div>
+        </div>
+        <button type="button" class="btn secondary" id="addDelivery">+ Add extra delivery</button>
+
+        <div class="form-footer">
+          <button type="submit" class="btn primary">Save Order</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="create-order.js"></script>
+</body>
+</html>
