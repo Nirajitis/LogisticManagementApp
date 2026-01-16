@@ -24,9 +24,9 @@ addDelivery.addEventListener("click", () => {
   div.className = "delivery-item";
   div.innerHTML = `
     <label>Consignee Name<input type="text" name="consigneeName[]" required /></label>
-    <label>Consignee Date<input type="datetime-local" name="consigneeDate[]" required /></label>
-    <label>Consignee Address<input type="text" name="consigneeAddress[]" required /></label>
-    <label>Delivery Notes<textarea name="deliveryNotes[]" rows="2"></textarea></label>
+    <label>Consignee Date><input type="datetime-local" name="consigneeDate[]" required /></label>
+    <label>Consignee Address><input type="text" name="consigneeAddress[]" required /></label>
+    <label>Delivery Notes><textarea name="deliveryNotes[]" rows="2"></textarea></label>
     <button type="button" class="icon-btn">🗑</button>
   `;
   div.querySelector(".icon-btn").addEventListener("click", () => div.remove());
@@ -34,7 +34,7 @@ addDelivery.addEventListener("click", () => {
 });
 
 // Handle form submission
-orderForm.addEventListener("submit", (e) => {
+orderForm.addEventListener("submit", async (e) => {
   e.preventDefault();
   const fd = new FormData(orderForm);
 
@@ -61,9 +61,24 @@ orderForm.addEventListener("submit", (e) => {
     deliveries
   };
 
-  console.log("New order created:", newOrder);
-  alert("Order saved successfully!");
-  orderForm.reset();
+  try {
+    const res = await fetch('http://localhost:5000/api/loads', { // ✅ full backend URL
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(newOrder)
+    });
+
+    const result = await res.json(); // ✅ backend always returns JSON now
+
+    if (res.ok) {
+      alert('Load created successfully!');
+      window.location.href = 'index.html'; // Redirect back to dispatch board
+    } else {
+      alert('Error: ' + (result.error || 'Unknown error'));
+    }
+  } catch (error) {
+    alert('Network error: ' + error.message);
+  }
 
   // Reset pickup/delivery lists to one default section
   pickupList.innerHTML = `
@@ -74,9 +89,8 @@ orderForm.addEventListener("submit", (e) => {
   deliveryList.innerHTML = `
     <div class="delivery-item">
       <label>Consignee Name<input type="text" name="consigneeName[]" required /></label>
-      <label>Consignee Date<input type="datetime-local" name="consigneeDate[]" required /></label>
-      <label>Consignee Address<input type="text" name="consigneeAddress[]" required /></label>
-      <label>Delivery Notes<textarea name="deliveryNotes[]" rows="2"></textarea></label>
+      <label>Consignee Date><input type="datetime-local" name="consigneeDate[]" required /></label>
+      <label>Consignee Address><input type="text" name="consigneeAddress[]" required /></label>
+      <label>Delivery Notes><textarea name="deliveryNotes[]" rows="2"></textarea></label>
     </div>`;
 });
-
